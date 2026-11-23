@@ -1,0 +1,15 @@
+# Material de estudo: enunciado, livro, exercícios de aula e resumos
+investigacao/
+
+# Java
+*.class
+out/
+bin/
+target/
+build/
+
+# IDE
+.idea/
+.vscode/
+*.iml
+.DS_Store
