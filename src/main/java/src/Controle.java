@@ -8,7 +8,7 @@ public class Controle {
   public boolean emprestar(String aluno, int[] prazos, int num)
   {
 	  boolean retorno=true;
-	  /*Aqui vocÊ deve instaciar um objeto aluno*/
+	  Aluno a = new Aluno(aluno);
 	  
 	  //Verifica se o aluno existe
 	  if (!a.verficaAluno())
@@ -33,7 +33,7 @@ public class Controle {
 		  /*Para cada livro verifica  se é exemplar da biblioteca 
                    e só deixará emprestar os livros que não são */
                   for(int i=0; i< num;i++)
-		   {   Livro l = new Livro(codigos[i]);
+		   {   Livro l = new Livro(prazos[i]);
 		     //caso o livro não seja exemplar da biblioteca permite emprestar  
 		     if (!l.verificaLivro())
 			   livros.add(l); 
