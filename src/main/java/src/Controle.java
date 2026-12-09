@@ -5,7 +5,7 @@ import java.util.List;
 
 public class Controle {
 
-  public boolean emprestar(String aluno, int[] prazos, int num)
+  public boolean emprestar(String aluno, int[] codigos, int num)
   {
 	  boolean retorno=true;
 	  Aluno a = new Aluno(aluno);
@@ -33,7 +33,7 @@ public class Controle {
 		  /*Para cada livro verifica  se é exemplar da biblioteca 
                    e só deixará emprestar os livros que não são */
                   for(int i=0; i< num;i++)
-		   {   Livro l = new Livro(prazos[i]);
+		   {   Livro l = new Livro(codigos[i]);
 		     //caso o livro não seja exemplar da biblioteca permite emprestar  
 		     if (!l.verificaLivro())
 			   livros.add(l); 
