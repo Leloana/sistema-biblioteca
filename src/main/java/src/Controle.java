@@ -5,10 +5,10 @@ import java.util.List;
 
 public class Controle {
 
-  public boolean emprestar(String aluno, int[] prazos, int num)
+  public boolean emprestar(String aluno, int[] codigos, int num)
   {
 	  boolean retorno=true;
-	  /*Aqui vocÊ deve instaciar um objeto aluno*/
+	  Aluno a = new Aluno(aluno);
 	  
 	  //Verifica se o aluno existe
 	  if (!a.verficaAluno())
