@@ -1,0 +1,46 @@
+@startuml arquitetura
+!pragma layout smetana
+title Sistema de Biblioteca: visão conceitual
+
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+actor Bibliotecario as B
+
+package "Visão (Swing)" as V {
+  [JanelaPrincipal]
+  [Telas de cadastro]
+  [Telas de empréstimo e devolução]
+}
+
+package "Controle" as C {
+  [LivroController]
+  [AlunoController]
+  [EmprestimoController]
+  [DevolucaoController]
+}
+
+package "Modelo (domínio)" as M {
+  [Aluno]
+  [Livro]
+  [Titulo]
+  [Emprestimo]
+  [Item]
+  [Debito]
+}
+
+package "Persistência (DAO)" as P {
+  interface "Interfaces DAO" as I
+  [Implementações JPA] as J
+}
+
+database "SQLite\n(biblioteca.db)" as DB
+
+B --> V : usa
+V --> C : chama
+C --> M : coordena
+C --> I : busca e grava
+J ..|> I
+J --> M : mapeia (JPA)
+J --> DB : Hibernate 6
+@enduml
