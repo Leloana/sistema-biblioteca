@@ -1,11 +1,11 @@
 @startuml arquitetura
-!pragma layout smetana
 title Sistema de Biblioteca: visão conceitual
+top to bottom direction
 
 skinparam packageStyle rectangle
 skinparam shadowing false
 
-actor Bibliotecario as B
+actor "Bibliotecário" as B
 
 package "Visão (Swing)" as V {
   [JanelaPrincipal]
