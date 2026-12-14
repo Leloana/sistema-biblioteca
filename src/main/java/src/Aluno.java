@@ -31,15 +31,12 @@ else
 public boolean verificaDebito()
 {       //instancia um objeto débito
         Debito debito = new Debito( Integer.parseInt(this.RA)); 
-	/* Aqui vocÊ deve chamar o metodo verificaDebito da classe debito*/
+	return debito.verificaDebito();
 }
 
 //Metodo que delega a funcionalidade de emprestar para a classe emprestimo
 public boolean emprestar(List<Livro> livros)
-{   /* Aqui você deve intanciar um objeto emprestimo */
-	/* Aqui vocÊ deve chamar o metodo emprestar da classe empresitmo*/
-	
-	
-	
+{   Emprestimo emprestimo = new Emprestimo();
+	return emprestimo.emprestar(livros);
 }
 }
