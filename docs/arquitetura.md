@@ -4,38 +4,7 @@ O sistema é uma aplicação desktop em Java 21, usada pelo bibliotecário numa 
 
 ## Visão conceitual
 
-```mermaid
-flowchart TD
-  B([Bibliotecário]) --> V
-  subgraph V [Visão - Swing]
-    V1[Janela principal]
-    V2[Telas de cadastro]
-    V3[Telas de empréstimo e devolução]
-  end
-  subgraph C [Controle]
-    C1[LivroController]
-    C2[AlunoController]
-    C3[EmprestimoController]
-    C4[DevolucaoController]
-  end
-  subgraph M [Modelo - domínio]
-    M1[Aluno, Debito]
-    M2[Livro, Titulo]
-    M3[Emprestimo, Item]
-  end
-  subgraph P [Persistência - DAO]
-    P1[Interfaces DAO]
-    P2[Implementações JPA]
-  end
-  DB[(SQLite<br/>biblioteca.db)]
-
-  V --> C
-  C --> M
-  C --> P1
-  P2 -. implementa .-> P1
-  P2 --> M
-  P2 -- Hibernate 6 --> DB
-```
+![Visão conceitual da arquitetura](diagramas/arquitetura.png)
 
 A fonte do diagrama em PlantUML fica em [`diagramas/arquitetura.puml`](diagramas/arquitetura.puml).
 
