@@ -29,13 +29,24 @@ As dependências só descem: nenhuma camada de baixo conhece a de cima. A classe
 
 ## Padrões e justificativa
 
-**MVC.** Separa a tela (Swing) da regra de negócio. O mesmo controlador pode ser chamado por outra tela ou por um teste sem abrir janela, e trocar a interface não mexe no modelo. Também casa com o Codigo2, em que a classe `Controle` já faz o papel de controlador do Emprestar Livro.
+**MVC.** Separa a tela (Swing) da regra de negócio. O mesmo controlador pode ser chamado por outra tela ou por um teste sem abrir janela, e trocar a interface não mexe no modelo. Também casa com o Codigo2, em que a classe `Controle` já faz o papel de controlador do Emprestar Livro. No nosso código ela passa a se chamar `EmprestimoController`, o mesmo nome usado nos diagramas.
 
 **Camadas.** Organiza o sistema em Visão, Controle, Modelo e Persistência, com dependência num sentido só. Cada camada pode mudar sem quebrar as de cima, e cada pessoa da dupla consegue trabalhar numa camada sem esbarrar na outra.
 
 **DAO.** O enunciado pede persistência com DAO. O controle conversa com interfaces e não sabe se embaixo tem JPA, SQLite ou uma implementação em memória. Isso permite testar os casos de uso com um DAO falso e trocar o banco sem mexer nas regras.
 
 **Por que não SOA ou microsserviços.** É uma aplicação local, de um usuário, sem integração com outros sistemas. Separar em serviços só traria rede, implantação e falha parcial sem nenhum ganho.
+
+## Regras com estado persistente
+
+O Codigo2 decide algumas regras com valores fixos no próprio modelo, como `Aluno.verificaDebito()`, que cria um `Debito` na hora. Com o banco, a regra passa a depender do que está gravado, e fica assim:
+
+- O **Modelo não acessa o DAO.** Quem busca os dados é o controlador.
+- No Emprestar, o `EmprestimoController` busca pelo DAO os débitos **não pagos** do aluno (campo `pago` do `Debito`) e passa para o modelo decidir se o aluno pode pegar livro.
+- O mesmo vale para o livro: o controlador busca o `Livro` pelo DAO, e o modelo usa `exemplarBiblioteca` e `disponivel` para decidir se ele pode ser emprestado.
+- No Devolver, o `DevolucaoController` busca o empréstimo em aberto, o modelo dá baixa nos itens e calcula o atraso, e o controlador grava o resultado (itens, `Livro.disponivel` e o `Debito` gerado) pelo DAO.
+
+Assim o modelo continua testável sem banco: o teste monta os objetos e chama a regra direto.
 
 ## Decisões
 
