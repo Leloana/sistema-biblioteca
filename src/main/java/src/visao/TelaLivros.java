@@ -5,7 +5,6 @@ import java.awt.FlowLayout;
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
 import java.awt.Insets;
-import java.util.function.Consumer;
 import javax.swing.BorderFactory;
 import javax.swing.JButton;
 import javax.swing.JCheckBox;
@@ -20,9 +19,12 @@ import javax.swing.ListSelectionModel;
 import javax.swing.SpinnerNumberModel;
 import javax.swing.table.DefaultTableModel;
 
+import src.controle.LivroController;
+import src.modelo.Livro;
+
 /**
  * Tela de cadastro de livros (#11): formulário, lista e ações.
- * Só mostra dados e repassa as ações; validação e gravação ficam no controlador.
+ * Só mostra dados e repassa as ações; validação e gravação ficam no LivroController.
  */
 public class TelaLivros extends JPanel {
 
@@ -54,14 +56,18 @@ public class TelaLivros extends JPanel {
     };
     private final JTable tabela = new JTable(modelo);
 
+    private final LivroController controller;
     private boolean editando;
 
-    public TelaLivros() {
+    public TelaLivros(LivroController controller) {
         super(new BorderLayout(0, 8));
+        this.controller = controller;
         setBorder(BorderFactory.createEmptyBorder(12, 12, 12, 12));
         add(formulario(), BorderLayout.NORTH);
         add(lista(), BorderLayout.CENTER);
+        botaoSalvar.addActionListener(e -> salvar());
         botaoNovo.addActionListener(e -> limpar());
+        atualizarLista();
         limpar();
     }
 
@@ -124,8 +130,36 @@ public class TelaLivros extends JPanel {
         campoCodigo.setEditable(false);
     }
 
+    private void salvar() {
+        String codigo = campoCodigo.getText();
+        String titulo = campoTitulo.getText();
+        String isbn = campoIsbn.getText();
+        int prazo = (Integer) campoPrazo.getValue();
+        boolean exemplar = campoExemplar.isSelected();
+        try {
+            if (editando) {
+                controller.editar(codigo, titulo, isbn, prazo, exemplar);
+            } else {
+                controller.cadastrar(codigo, titulo, isbn, prazo, exemplar);
+            }
+        } catch (IllegalArgumentException e) {
+            JOptionPane.showMessageDialog(this, e.getMessage(), "Cadastro de livros", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+        atualizarLista();
+        limpar();
+    }
+
+    private void atualizarLista() {
+        modelo.setRowCount(0);
+        for (Livro livro : controller.listar()) {
+            modelo.addRow(new Object[] {livro.getCodigo(), livro.getTitulo().getNome(), livro.getTitulo().getIsbn(),
+                    livro.verPrazo(), livro.isExemplarBiblioteca()});
+        }
+    }
+
     /** Volta o formulário para um livro novo. */
-    public void limpar() {
+    private void limpar() {
         campoCodigo.setText("");
         campoTitulo.setText("");
         campoIsbn.setText("");
@@ -135,52 +169,5 @@ public class TelaLivros extends JPanel {
         editando = false;
         tabela.clearSelection();
         campoCodigo.requestFocusInWindow();
-    }
-
-    /** Ação do botão Salvar; o controlador lê os campos pelos getters. */
-    public void aoSalvar(Consumer<TelaLivros> acao) {
-        botaoSalvar.addActionListener(e -> acao.accept(this));
-    }
-
-    public void limparLista() {
-        modelo.setRowCount(0);
-    }
-
-    public void adicionarNaLista(int codigo, String titulo, String isbn, int prazo, boolean exemplar) {
-        modelo.addRow(new Object[] {codigo, titulo, isbn, prazo, exemplar});
-    }
-
-    public void mostrarErro(String mensagem) {
-        JOptionPane.showMessageDialog(this, mensagem, "Cadastro de livros", JOptionPane.WARNING_MESSAGE);
-    }
-
-    public void mostrarMensagem(String mensagem) {
-        JOptionPane.showMessageDialog(this, mensagem, "Cadastro de livros", JOptionPane.INFORMATION_MESSAGE);
-    }
-
-    /** Texto do campo código, sem espaços; o controlador valida se é número. */
-    public String getCodigo() {
-        return campoCodigo.getText().trim();
-    }
-
-    public String getTitulo() {
-        return campoTitulo.getText().trim();
-    }
-
-    public String getIsbn() {
-        return campoIsbn.getText().trim();
-    }
-
-    public int getPrazo() {
-        return (Integer) campoPrazo.getValue();
-    }
-
-    public boolean isExemplarBiblioteca() {
-        return campoExemplar.isSelected();
-    }
-
-    /** true quando o formulário veio de um livro da lista (edição), false para livro novo. */
-    public boolean isEditando() {
-        return editando;
     }
 }
