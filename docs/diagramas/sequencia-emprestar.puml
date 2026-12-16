@@ -1,0 +1,133 @@
+@startuml sequencia-emprestar
+title Emprestar Livro: Figura 11.11 completa, com fluxos alternativos e persistência
+
+skinparam shadowing false
+autonumber
+
+actor "Bibliotecário" as B
+boundary ":TelaEmprestimo" as T
+control ":EmprestimoController" as C
+participant "alunoDAO\n:GenericDAO" as AD
+participant ":DebitoDAO" as DD
+participant ":LivroDAO" as LD
+participant ":EmprestimoDAO" as ED
+participant "aluno:Aluno" as A
+participant "debito:Debito" as D
+participant "livro:Livro" as L
+participant "titulo:Titulo" as TI
+participant "emprestimo:Emprestimo" as E
+participant "item:Item" as I
+
+== Passos 2 a 4: identificar o aluno ==
+B -> T : informa o RA
+T -> C : verificarAluno(ra)
+activate C
+C -> AD : buscarPorId(ra)
+AD --> C : Optional<Aluno>
+alt 3.a aluno não cadastrado
+  C --> T : IllegalArgumentException
+  T --> B : avisa que o aluno não está cadastrado
+else aluno cadastrado
+  C -> DD : listarNaoPagos(ra)
+  DD --> C : debitos
+  C -> A : verificaDebito(debitos)
+  activate A
+  loop para cada débito, até achar um não pago
+    A -> D : verificaDebito()
+    D --> A : pago
+  end
+  A --> C : boolean
+  deactivate A
+  alt 4.a aluno em débito
+    C --> T : IllegalArgumentException
+    T --> B : avisa que o aluno está em débito
+  else sem débito
+    C --> T : aluno
+    T --> B : mostra o nome do aluno
+  end
+end
+deactivate C
+
+== Passo 6.1: verificar cada livro ==
+loop para cada livro
+  B -> T : informa o código
+  T -> C : verificarLivro(codigo)
+  activate C
+  C -> LD : buscarPorId(codigo)
+  LD --> C : Optional<Livro>
+  alt livro não cadastrado
+    C --> T : IllegalArgumentException
+    T --> B : avisa que o livro não está cadastrado
+  else livro cadastrado
+    C -> L : verificaLivro()
+    L --> C : exemplarBiblioteca
+    alt 6.b exemplar da biblioteca
+      C --> T : IllegalArgumentException
+      T --> B : avisa que o exemplar não pode ser emprestado
+    else pode sair da biblioteca
+      C -> L : isDisponivel()
+      L --> C : disponivel
+      alt 6.a livro indisponível
+        C -> ED : buscarEmAbertoPorLivro(codigo)
+        ED --> C : Optional<Emprestimo>
+        C --> T : IllegalArgumentException
+        T --> B : avisa e mostra a data prevista de devolução
+      else disponível
+        C --> T : livro
+        T --> B : mostra os dados do livro na lista
+      end
+    end
+  end
+  deactivate C
+end
+
+== Passos 5 a 8: criar e gravar o empréstimo ==
+B -> T : confirma o empréstimo
+T -> C : emprestar(ra, codigos)
+activate C
+ref over C, L : Repete as verificações do aluno e de cada livro.\nSe alguma falhar, ou se a lista estiver vazia ou com livro repetido,\na tela avisa e nada é gravado.
+C -> A : emprestar(livros, hoje)
+activate A
+create E
+A -> E : <<create>> Emprestimo(aluno, hoje)
+A -> E : emprestar(livros)
+activate E
+loop para cada livro (6.2 e 6.3)
+  create I
+  E -> I : <<create>> Item(livro)
+  E -> L : setDisponivel(false)
+end
+E -> E : calculaDataDevolucao()
+activate E
+note right of E : Passo 7, caso de uso\nCalcular Data de Devolução
+loop para cada item
+  E -> I : calculaDataDevolucao(dataEmprestimo)
+  activate I
+  I -> L : verPrazo()
+  activate L
+  L -> TI : getPrazo()
+  TI --> L : prazo
+  L --> I : prazo
+  deactivate L
+  I --> E : data do item
+  deactivate I
+end
+E -> E : adicionaDias(maiorData, numeroLivros)
+note right of E : Soma 2 dias por livro\na partir do terceiro
+loop para cada item
+  E -> I : setDataPrevista(dataPrevista)
+end
+deactivate E
+deactivate E
+A --> C : emprestimo
+deactivate A
+C -> ED : salvar(emprestimo)
+note right of ED : Passo 8: grava o empréstimo, os itens\ne o disponivel dos livros\nna mesma transação
+ED --> C : emprestimo com id
+C --> T : emprestimo
+deactivate C
+
+== Passo 9: mostrar os dados do empréstimo ==
+T -> T : comprovante(emprestimo)
+T --> B : mostra número, aluno, datas e livros
+@enduml
