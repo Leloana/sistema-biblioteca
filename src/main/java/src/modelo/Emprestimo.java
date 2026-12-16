@@ -5,15 +5,60 @@ import java.util.Calendar;
 import java.util.Date;
 import java.util.List;
 
+import jakarta.persistence.CascadeType;
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.OneToMany;
+import jakarta.persistence.Temporal;
+import jakarta.persistence.TemporalType;
+import jakarta.persistence.Transient;
+
+@Entity
 public class Emprestimo {
 
+	@Id
+	@GeneratedValue(strategy = GenerationType.IDENTITY)
+	Integer id;
+	@ManyToOne
+	Aluno aluno;
+	@Temporal(TemporalType.DATE)
 	Date dataEmprestimo = new Date();
+	@Temporal(TemporalType.DATE)
 	Date dataPrevista = new Date();
+	@Transient
 	Date data_aux = new Date();
+	@Transient
 	String nome;
 	//Cada emprestimo tem um conjutno de itens
+	@OneToMany(cascade = CascadeType.ALL)
+	@JoinColumn(name = "emprestimo_id")
     List<Item> item = new ArrayList<Item>();
+	@Transient
     int emprestimo=0;
+
+	public Integer getId() {
+		return id;
+	}
+
+	public Aluno getAluno() {
+		return aluno;
+	}
+
+	public void setAluno(Aluno aluno) {
+		this.aluno = aluno;
+	}
+
+	public Date getDataPrevista() {
+		return dataPrevista;
+	}
+
+	public List<Item> getItens() {
+		return item;
+	}
 	
 	public Date getDataEmprestimo() {
 		return dataEmprestimo;
@@ -61,7 +106,7 @@ public class Emprestimo {
 	        dataPrevista = calendar.getTime();
 		}
 		for(int j=0;j<item.size();j++)
-			item.get(j).setDataDevolucao(dataPrevista);
+			item.get(j).setDataPrevista(dataPrevista);
 		
 		return dataPrevista;
 	
