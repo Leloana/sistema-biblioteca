@@ -2,9 +2,16 @@ package src;
 
 import javax.swing.SwingUtilities;
 
+import src.controle.EmprestimoController;
 import src.controle.LivroController;
+import src.modelo.Aluno;
+import src.persistencia.JpaDebitoDAO;
+import src.persistencia.JpaEmprestimoDAO;
+import src.persistencia.JpaGenericDAO;
 import src.persistencia.JpaLivroDAO;
+import src.persistencia.LivroDAO;
 import src.visao.JanelaPrincipal;
+import src.visao.TelaEmprestimo;
 import src.visao.TelaLivros;
 
 // Monta as peças (DAO, controlador e tela) e abre a janela principal.
@@ -12,9 +19,15 @@ public class Main {
 
 	public static void main(String[] args) {
 		SwingUtilities.invokeLater(() -> {
+			LivroDAO livroDAO = new JpaLivroDAO();
+			EmprestimoController emprestimos = new EmprestimoController(new JpaGenericDAO<>(Aluno.class), livroDAO,
+					new JpaDebitoDAO(), new JpaEmprestimoDAO());
+
 			JanelaPrincipal janela = new JanelaPrincipal();
-			janela.adicionarTela("Livros", new TelaLivros(new LivroController(new JpaLivroDAO())),
+			janela.adicionarTela("Livros", new TelaLivros(new LivroController(livroDAO)),
 					JanelaPrincipal.Menu.CADASTROS);
+			janela.adicionarTela("Emprestar livro", new TelaEmprestimo(emprestimos),
+					JanelaPrincipal.Menu.EMPRESTIMOS);
 			janela.setVisible(true);
 		});
 	}

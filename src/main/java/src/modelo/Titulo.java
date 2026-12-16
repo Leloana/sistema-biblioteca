@@ -18,11 +18,6 @@ int prazo;
 protected Titulo() {
 }
 
-public Titulo(int codigo)
-{
-	this.prazo = codigo+1;
-}
-
 public Titulo(String nome, String isbn, int prazo) {
 	this.nome = nome;
 	this.isbn = isbn;

@@ -7,7 +7,6 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.ManyToOne;
-import jakarta.persistence.Transient;
 
 @Entity
 public class Debito {
@@ -20,15 +19,9 @@ public class Debito {
 	LocalDate data;
 	//Débito quitado não bloqueia novos empréstimos
 	boolean pago;
-	@Transient
-	int codigoAluno;
 
 	//Construtor exigido pelo JPA
 	protected Debito() {
-	}
-
-	public Debito(int aluno){
-		this.codigoAluno =aluno;
 	}
 
 	public Debito(Aluno aluno, double valor, LocalDate data) {
@@ -60,15 +53,10 @@ public class Debito {
 	public void setPago(boolean pago) {
 		this.pago = pago;
 	}
-	
-	public boolean verificaDebito()
-	{
-	//codigo aleatorio para definir se o aluno tem débito
-	//é necessário fazer a verificação de forma persistente
-	if(this.codigoAluno == 4)
-		 return false;
-	 else
-		return true;
+
+	//true quando o débito não impede um novo empréstimo
+	public boolean verificaDebito() {
+		return pago;
 	}
 
 }

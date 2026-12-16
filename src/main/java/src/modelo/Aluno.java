@@ -1,5 +1,6 @@
 package src.modelo;
 
+import java.time.LocalDate;
 import java.util.List;
 
 import jakarta.persistence.Column;
@@ -41,23 +42,20 @@ public void setNome(String nome) {
 	this.nome = nome;
 }
 
-public boolean verficaAluno()
-{   //Se o RA é null é retorna erro - método aleatório
-	if(this.RA.equals("10"))
-	 return false;
-else
+//Recebe os débitos do aluno, buscados pelo controlador, e diz se ele está sem pendência
+public boolean verificaDebito(List<Debito> debitos) {
+	for (Debito debito : debitos) {
+		if (!debito.verificaDebito()) {
+			return false;
+		}
+	}
 	return true;
 }
 
-public boolean verificaDebito()
-{       //instancia um objeto débito
-        Debito debito = new Debito( Integer.parseInt(this.RA)); 
-	return debito.verificaDebito();
-}
-
 //Metodo que delega a funcionalidade de emprestar para a classe emprestimo
-public boolean emprestar(List<Livro> livros)
-{   Emprestimo emprestimo = new Emprestimo();
-	return emprestimo.emprestar(livros);
+public Emprestimo emprestar(List<Livro> livros, LocalDate data) {
+	Emprestimo emprestimo = new Emprestimo(this, data);
+	emprestimo.emprestar(livros);
+	return emprestimo;
 }
 }
