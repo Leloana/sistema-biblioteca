@@ -20,7 +20,7 @@ A fonte do diagrama em PlantUML fica em [`diagramas/arquitetura.puml`](diagramas
 
 ## Dependências
 
-- A **Visão** depende só do **Controle**.
+- A **Visão** chama só o **Controle** e lê os objetos do **Modelo** que ele devolve. Não acessa a persistência.
 - O **Controle** depende do **Modelo** e das **interfaces DAO**, nunca das implementações JPA.
 - As **implementações JPA** dependem das interfaces DAO, do Modelo (que elas gravam e leem) e do Hibernate.
 - O **Modelo** não depende de nenhuma outra camada. As anotações JPA nas entidades são só metadado de mapeamento.
