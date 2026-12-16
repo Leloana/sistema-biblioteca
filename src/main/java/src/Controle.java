@@ -3,6 +3,9 @@ package src;
 import java.util.ArrayList;
 import java.util.List;
 
+import src.modelo.Aluno;
+import src.modelo.Livro;
+
 public class Controle {
 
   public boolean emprestar(String aluno, int[] codigos, int num)
