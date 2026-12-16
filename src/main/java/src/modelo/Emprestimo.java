@@ -1,4 +1,4 @@
-package src;
+package src.modelo;
 
 import java.util.ArrayList;
 import java.util.Calendar;
