@@ -1,5 +1,6 @@
 @startuml classes-emprestar
 title Diagrama de classes: cadastro de livros e Emprestar Livro, com a camada DAO
+!pragma layout smetana
 top to bottom direction
 
 skinparam packageStyle rectangle
@@ -94,7 +95,7 @@ package "src.persistencia" {
     +listarTodos() : List<T>
     +remover(entidade : T) : void
   }
-  interface LivroDAO
+  interface "                    LivroDAO                    " as LivroDAO
   interface DebitoDAO {
     +listarNaoPagos(ra : String) : List<Debito>
   }
@@ -128,18 +129,18 @@ EmprestimoController --> LivroDAO
 EmprestimoController --> DebitoDAO
 EmprestimoController --> EmprestimoDAO
 LivroController ..> Livro
-LivroController ..> Titulo : cria
+LivroController ..> Titulo
 EmprestimoController ..> Aluno
 EmprestimoController ..> Livro
 
 ' Modelo
-Debito "0..*" --> "1" Aluno
-Emprestimo "0..*" --> "1" Aluno
+Debito "0..*  " --> "  1  " Aluno
+Emprestimo "0..*  " --> "  1  " Aluno
 Aluno ..> Emprestimo : cria
 Aluno ..> Debito : verifica
-Emprestimo "1" *--> "1..*" Item
-Item "0..*" --> "1" Livro
-Livro "1..*" --> "1" Titulo
+Emprestimo "  1  " *--> "  1..*  " Item
+Item "0..*  " --> "  1  " Livro
+Livro "  1..*  " --> "  1  " Titulo
 
 ' Persistência
 GenericDAO <|-- LivroDAO
