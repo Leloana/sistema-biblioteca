@@ -1,28 +1,24 @@
 package src.modelo;
 
 import java.time.LocalDate;
-import java.util.Calendar;
-import java.util.Date;
 
+import jakarta.persistence.CascadeType;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.ManyToOne;
-import jakarta.persistence.Temporal;
-import jakarta.persistence.TemporalType;
 
 @Entity
 public class Item {
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	Integer id;
-    //Cada Item tem um livro associado
-	@ManyToOne
+    //Cada Item tem um livro associado, gravado junto para atualizar o disponivel na mesma transação
+	@ManyToOne(cascade = CascadeType.MERGE)
 	Livro livro;
 	//Data em que o livro deve voltar (no Codigo2 se chamava dataDevolucao)
-	@Temporal(TemporalType.DATE)
-    Date dataPrevista;
+	LocalDate dataPrevista;
 	//Data em que o livro voltou de fato; null enquanto não foi devolvido
 	LocalDate dataDevolucao;
 
@@ -42,11 +38,11 @@ public class Item {
 		return id;
 	}
 
-	public Date getDataPrevista() {
+	public LocalDate getDataPrevista() {
 		return dataPrevista;
 	}
 
-	public void setDataPrevista(Date dataPrevista) {
+	public void setDataPrevista(LocalDate dataPrevista) {
 		this.dataPrevista = dataPrevista;
 	}
 
@@ -70,14 +66,9 @@ public class Item {
 		this.livro = livro;
 	}
 	
-	//Metodo para calcular a data de Devolucao de cada Item
-	public Date calculaDataDevolucao(Date data)
-	{  dataPrevista=data;
-	   Calendar calendar = Calendar.getInstance();
-	   calendar.setTime(data);
-	   calendar.add(Calendar.DATE, livro.verPrazo());
-           dataPrevista = calendar.getTime();
-	   return dataPrevista;
+	//Data em que este livro deveria voltar, contando só o prazo dele
+	public LocalDate calculaDataDevolucao(LocalDate data) {
+		return data.plusDays(livro.verPrazo());
 	}
 
 }

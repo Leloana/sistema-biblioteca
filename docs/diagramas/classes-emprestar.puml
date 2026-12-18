@@ -1,0 +1,185 @@
+@startuml classes-emprestar
+title Diagrama de classes: cadastro de livros e Emprestar Livro, com a camada DAO
+!pragma layout smetana
+top to bottom direction
+
+skinparam packageStyle rectangle
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+
+package "src.visao" {
+  class JanelaPrincipal <<boundary>> {
+    +adicionarTela(nome : String, tela : JPanel, menu : Menu) : void
+    +mostrar(nome : String) : void
+  }
+  class TelaLivros <<boundary>> {
+    +TelaLivros(controller : LivroController)
+  }
+  class TelaEmprestimo <<boundary>> {
+    -raSelecionado : String
+    +TelaEmprestimo(controller : EmprestimoController)
+    -buscarAluno() : void
+    -adicionarLivro() : void
+    -emprestar() : void
+    ~{static} comprovante(emprestimo : Emprestimo) : String
+  }
+}
+
+package "src.controle" {
+  class LivroController <<control>> {
+    +cadastrar(codigo : String, titulo : String, autor : String, area : String,\n isbn : String, prazo : int, exemplarBiblioteca : boolean) : Livro
+    +editar(codigo : String, titulo : String, autor : String, area : String,\n isbn : String, prazo : int, exemplarBiblioteca : boolean) : Livro
+    -autor(nome : String) : Autor
+    -area(nome : String) : Area
+    +listar() : List<Livro>
+  }
+  class EmprestimoController <<control>> {
+    +verificarAluno(ra : String) : Aluno
+    +verificarLivro(codigo : String) : Livro
+    +emprestar(ra : String, codigos : List<Integer>) : Emprestimo
+    -verificarLivro(codigo : int) : Livro
+  }
+}
+
+package "src.modelo" {
+  class Aluno <<entity>> {
+    ~RA : String
+    ~nome : String
+    +verificaDebito(debitos : List<Debito>) : boolean
+    +emprestar(livros : List<Livro>, data : LocalDate) : Emprestimo
+  }
+  class Debito <<entity>> {
+    ~id : Integer
+    ~valor : double
+    ~data : LocalDate
+    ~pago : boolean
+    +verificaDebito() : boolean
+  }
+  class Emprestimo <<entity>> {
+    ~id : Integer
+    ~dataEmprestimo : LocalDate
+    ~dataPrevista : LocalDate
+    +Emprestimo(aluno : Aluno, dataEmprestimo : LocalDate)
+    +emprestar(livros : List<Livro>) : void
+    -calculaDataDevolucao() : void
+    -{static} adicionaDias(data : LocalDate, numeroLivros : int) : LocalDate
+  }
+  class Item <<entity>> {
+    ~id : Integer
+    ~dataPrevista : LocalDate
+    ~dataDevolucao : LocalDate
+    +Item(livro : Livro)
+    +calculaDataDevolucao(data : LocalDate) : LocalDate
+    +isDevolvido() : boolean
+  }
+  class Livro <<entity>> {
+    ~codigo : int
+    ~exemplarBiblioteca : boolean
+    ~disponivel : boolean
+    +verificaLivro() : boolean
+    +isDisponivel() : boolean
+    +setDisponivel(disponivel : boolean) : void
+    +verPrazo() : int
+  }
+  class Titulo <<entity>> {
+    ~id : Integer
+    ~nome : String
+    ~isbn : String
+    ~prazo : int
+    +getPrazo() : int
+  }
+  class Autor <<entity>> {
+    ~id : Integer
+    ~nome : String
+  }
+  class Area <<entity>> {
+    ~id : Integer
+    ~nome : String
+  }
+}
+
+package "src.persistencia" {
+  interface "GenericDAO<T, ID>" as GenericDAO {
+    +salvar(entidade : T) : T
+    +buscarPorId(id : ID) : Optional<T>
+    +listarTodos() : List<T>
+    +remover(entidade : T) : void
+  }
+  interface "                    LivroDAO                    " as LivroDAO
+  interface AutorDAO {
+    +buscarPorNome(nome : String) : Optional<Autor>
+  }
+  interface AreaDAO {
+    +buscarPorNome(nome : String) : Optional<Area>
+  }
+  interface DebitoDAO {
+    +listarNaoPagos(ra : String) : List<Debito>
+  }
+  interface EmprestimoDAO {
+    +buscarEmAbertoPorLivro(codigoLivro : int) : Optional<Emprestimo>
+  }
+  class "JpaGenericDAO<T, ID>" as JpaGenericDAO {
+    -classe : Class<T>
+    #emTransacao(operacao : Function<EntityManager, R>) : R
+  }
+  class JpaLivroDAO
+  class JpaDebitoDAO
+  class JpaAutorDAO
+  class JpaAreaDAO
+  class JpaEmprestimoDAO
+  class JpaUtil {
+    +{static} iniciar(urlBanco : String) : void
+    +{static} getEntityManager() : EntityManager
+    +{static} fechar() : void
+  }
+}
+
+' Visão
+JanelaPrincipal o-- TelaLivros
+JanelaPrincipal o-- TelaEmprestimo
+TelaLivros --> LivroController
+TelaEmprestimo --> EmprestimoController
+
+' Controle
+LivroController --> LivroDAO
+LivroController --> AutorDAO
+LivroController --> AreaDAO
+EmprestimoController --> GenericDAO : alunoDAO
+EmprestimoController --> LivroDAO
+EmprestimoController --> DebitoDAO
+EmprestimoController --> EmprestimoDAO
+LivroController ..> Livro
+LivroController ..> Titulo
+EmprestimoController ..> Aluno
+EmprestimoController ..> Livro
+
+' Modelo
+Debito "0..*  " --> "  1  " Aluno
+Emprestimo "0..*  " --> "  1  " Aluno
+Aluno ..> Emprestimo : cria
+Aluno ..> Debito : verifica
+Emprestimo "  1  " *--> "  1..*  " Item
+Item "0..*  " --> "  1  " Livro
+Livro "  1..*  " --> "  1  " Titulo
+Titulo "  0..*  " --> "  0..1  " Autor
+Titulo "  0..*  " --> "  0..1  " Area
+
+' Persistência
+GenericDAO <|-- LivroDAO
+GenericDAO <|-- DebitoDAO
+GenericDAO <|-- EmprestimoDAO
+GenericDAO <|-- AutorDAO
+GenericDAO <|-- AreaDAO
+GenericDAO <|.. JpaGenericDAO
+JpaGenericDAO <|-- JpaLivroDAO
+JpaGenericDAO <|-- JpaDebitoDAO
+JpaGenericDAO <|-- JpaEmprestimoDAO
+JpaGenericDAO <|-- JpaAutorDAO
+JpaGenericDAO <|-- JpaAreaDAO
+AutorDAO <|.. JpaAutorDAO
+AreaDAO <|.. JpaAreaDAO
+LivroDAO <|.. JpaLivroDAO
+DebitoDAO <|.. JpaDebitoDAO
+EmprestimoDAO <|.. JpaEmprestimoDAO
+JpaGenericDAO ..> JpaUtil
+@enduml

@@ -1,9 +1,11 @@
 package src.modelo;
 
+import jakarta.persistence.CascadeType;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.ManyToOne;
 
 @Entity
 public class Titulo {
@@ -13,14 +15,14 @@ Integer id;
 String nome;
 String isbn;
 int prazo;
+//Autor e área são compartilhados entre títulos; os novos são gravados junto com o título
+@ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE})
+Autor autor;
+@ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE})
+Area area;
 
 //Construtor exigido pelo JPA
 protected Titulo() {
-}
-
-public Titulo(int codigo)
-{
-	this.prazo = codigo+1;
 }
 
 public Titulo(String nome, String isbn, int prazo) {
@@ -55,6 +57,22 @@ public int getPrazo() {
 
 public void setPrazo(int prazo) {
 	this.prazo = prazo;
+}
+
+public Autor getAutor() {
+	return autor;
+}
+
+public void setAutor(Autor autor) {
+	this.autor = autor;
+}
+
+public Area getArea() {
+	return area;
+}
+
+public void setArea(Area area) {
+	this.area = area;
 }
 
 }

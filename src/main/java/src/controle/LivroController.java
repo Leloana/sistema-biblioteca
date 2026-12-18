@@ -2,8 +2,12 @@ package src.controle;
 
 import java.util.List;
 
+import src.modelo.Area;
+import src.modelo.Autor;
 import src.modelo.Livro;
 import src.modelo.Titulo;
+import src.persistencia.AreaDAO;
+import src.persistencia.AutorDAO;
 import src.persistencia.LivroDAO;
 
 // Cadastro de livros: valida a entrada da tela e grava pelo DAO.
@@ -11,24 +15,34 @@ import src.persistencia.LivroDAO;
 public class LivroController {
 
     private final LivroDAO livroDAO;
+    private final AutorDAO autorDAO;
+    private final AreaDAO areaDAO;
 
-    public LivroController(LivroDAO livroDAO) {
+    public LivroController(LivroDAO livroDAO, AutorDAO autorDAO, AreaDAO areaDAO) {
         this.livroDAO = livroDAO;
+        this.autorDAO = autorDAO;
+        this.areaDAO = areaDAO;
     }
 
-    public Livro cadastrar(String codigo, String titulo, String isbn, int prazo, boolean exemplarBiblioteca) {
+    public Livro cadastrar(String codigo, String titulo, String autor, String area, String isbn, int prazo,
+            boolean exemplarBiblioteca) {
         int numero = validarCodigo(codigo);
         validarTitulo(titulo, prazo);
         if (livroDAO.buscarPorId(numero).isPresent()) {
             throw new IllegalArgumentException("Já existe um livro com o código " + numero + ".");
         }
-        Livro livro = new Livro(numero, new Titulo(titulo.trim(), limpar(isbn), prazo));
+        Titulo novo = new Titulo(titulo.trim(), limpar(isbn), prazo);
+        novo.setAutor(autor(autor));
+        novo.setArea(area(area));
+        Livro livro = new Livro(numero, novo);
         livro.setExemplarBiblioteca(exemplarBiblioteca);
         return livroDAO.salvar(livro);
     }
 
     // Altera o livro já gravado, sem criar outro Titulo nem mexer em disponivel.
-    public Livro editar(String codigo, String titulo, String isbn, int prazo, boolean exemplarBiblioteca) {
+    // Autor e área trocam de referência, sem renomear o que outros livros usam.
+    public Livro editar(String codigo, String titulo, String autor, String area, String isbn, int prazo,
+            boolean exemplarBiblioteca) {
         int numero = validarCodigo(codigo);
         validarTitulo(titulo, prazo);
         Livro livro = livroDAO.buscarPorId(numero)
@@ -36,12 +50,25 @@ public class LivroController {
         livro.getTitulo().setNome(titulo.trim());
         livro.getTitulo().setIsbn(limpar(isbn));
         livro.getTitulo().setPrazo(prazo);
+        livro.getTitulo().setAutor(autor(autor));
+        livro.getTitulo().setArea(area(area));
         livro.setExemplarBiblioteca(exemplarBiblioteca);
         return livroDAO.salvar(livro);
     }
 
     public List<Livro> listar() {
         return livroDAO.listarTodos();
+    }
+
+    // Reaproveita o autor com o mesmo nome; campo vazio deixa sem autor.
+    private Autor autor(String nome) {
+        String texto = limpar(nome);
+        return texto.isEmpty() ? null : autorDAO.buscarPorNome(texto).orElseGet(() -> new Autor(texto));
+    }
+
+    private Area area(String nome) {
+        String texto = limpar(nome);
+        return texto.isEmpty() ? null : areaDAO.buscarPorNome(texto).orElseGet(() -> new Area(texto));
     }
 
     private static int validarCodigo(String codigo) {
