@@ -1,6 +1,7 @@
 package src.visao;
 
 import java.awt.BorderLayout;
+import java.awt.Component;
 import java.awt.FlowLayout;
 import java.awt.GridLayout;
 import java.time.format.DateTimeFormatter;
@@ -23,6 +24,7 @@ import src.modelo.Aluno;
 import src.modelo.Emprestimo;
 import src.modelo.Item;
 import src.modelo.Livro;
+import src.modelo.Titulo;
 
 /**
  * Tela do caso de uso Emprestar Livro (#12): identifica o aluno, junta os livros e empresta.
@@ -30,7 +32,7 @@ import src.modelo.Livro;
  */
 public class TelaEmprestimo extends JPanel {
 
-    private static final String[] COLUNAS = {"Código", "Título", "ISBN", "Prazo (dias)"};
+    private static final String[] COLUNAS = {"Código", "Título", "Autor", "Área", "ISBN", "Prazo (dias)"};
     private static final String SEM_ALUNO = "Nenhum aluno selecionado";
     private static final DateTimeFormatter DATA = DateTimeFormatter.ofPattern("dd/MM/yyyy");
 
@@ -86,10 +88,10 @@ public class TelaEmprestimo extends JPanel {
         limpar();
     }
 
-    private static JPanel faixa(String titulo, java.awt.Component... componentes) {
+    private static JPanel faixa(String titulo, Component... componentes) {
         JPanel painel = new JPanel(new FlowLayout(FlowLayout.LEFT));
         painel.setBorder(BorderFactory.createTitledBorder(titulo));
-        for (java.awt.Component componente : componentes) {
+        for (Component componente : componentes) {
             painel.add(componente);
         }
         return painel;
@@ -112,8 +114,9 @@ public class TelaEmprestimo extends JPanel {
         if (codigos().contains(livro.getCodigo())) {
             throw new IllegalArgumentException("O livro " + livro.getCodigo() + " já está na lista.");
         }
-        modelo.addRow(new Object[] {livro.getCodigo(), livro.getTitulo().getNome(), livro.getTitulo().getIsbn(),
-                livro.verPrazo()});
+        Titulo t = livro.getTitulo();
+        modelo.addRow(new Object[] {livro.getCodigo(), t.getNome(), Nomes.de(t.getAutor()), Nomes.de(t.getArea()),
+                t.getIsbn(), livro.verPrazo()});
         campoLivro.setText("");
         campoLivro.requestFocusInWindow();
     }

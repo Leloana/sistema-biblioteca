@@ -27,8 +27,10 @@ package "src.visao" {
 
 package "src.controle" {
   class LivroController <<control>> {
-    +cadastrar(codigo : String, titulo : String, isbn : String, prazo : int, exemplarBiblioteca : boolean) : Livro
-    +editar(codigo : String, titulo : String, isbn : String, prazo : int, exemplarBiblioteca : boolean) : Livro
+    +cadastrar(codigo : String, titulo : String, autor : String, area : String,\n isbn : String, prazo : int, exemplarBiblioteca : boolean) : Livro
+    +editar(codigo : String, titulo : String, autor : String, area : String,\n isbn : String, prazo : int, exemplarBiblioteca : boolean) : Livro
+    -autor(nome : String) : Autor
+    -area(nome : String) : Area
     +listar() : List<Livro>
   }
   class EmprestimoController <<control>> {
@@ -86,6 +88,14 @@ package "src.modelo" {
     ~prazo : int
     +getPrazo() : int
   }
+  class Autor <<entity>> {
+    ~id : Integer
+    ~nome : String
+  }
+  class Area <<entity>> {
+    ~id : Integer
+    ~nome : String
+  }
 }
 
 package "src.persistencia" {
@@ -96,6 +106,12 @@ package "src.persistencia" {
     +remover(entidade : T) : void
   }
   interface "                    LivroDAO                    " as LivroDAO
+  interface AutorDAO {
+    +buscarPorNome(nome : String) : Optional<Autor>
+  }
+  interface AreaDAO {
+    +buscarPorNome(nome : String) : Optional<Area>
+  }
   interface DebitoDAO {
     +listarNaoPagos(ra : String) : List<Debito>
   }
@@ -108,6 +124,8 @@ package "src.persistencia" {
   }
   class JpaLivroDAO
   class JpaDebitoDAO
+  class JpaAutorDAO
+  class JpaAreaDAO
   class JpaEmprestimoDAO
   class JpaUtil {
     +{static} iniciar(urlBanco : String) : void
@@ -124,6 +142,8 @@ TelaEmprestimo --> EmprestimoController
 
 ' Controle
 LivroController --> LivroDAO
+LivroController --> AutorDAO
+LivroController --> AreaDAO
 EmprestimoController --> GenericDAO : alunoDAO
 EmprestimoController --> LivroDAO
 EmprestimoController --> DebitoDAO
@@ -141,15 +161,23 @@ Aluno ..> Debito : verifica
 Emprestimo "  1  " *--> "  1..*  " Item
 Item "0..*  " --> "  1  " Livro
 Livro "  1..*  " --> "  1  " Titulo
+Titulo "  0..*  " --> "  0..1  " Autor
+Titulo "  0..*  " --> "  0..1  " Area
 
 ' Persistência
 GenericDAO <|-- LivroDAO
 GenericDAO <|-- DebitoDAO
 GenericDAO <|-- EmprestimoDAO
+GenericDAO <|-- AutorDAO
+GenericDAO <|-- AreaDAO
 GenericDAO <|.. JpaGenericDAO
 JpaGenericDAO <|-- JpaLivroDAO
 JpaGenericDAO <|-- JpaDebitoDAO
 JpaGenericDAO <|-- JpaEmprestimoDAO
+JpaGenericDAO <|-- JpaAutorDAO
+JpaGenericDAO <|-- JpaAreaDAO
+AutorDAO <|.. JpaAutorDAO
+AreaDAO <|.. JpaAreaDAO
 LivroDAO <|.. JpaLivroDAO
 DebitoDAO <|.. JpaDebitoDAO
 EmprestimoDAO <|.. JpaEmprestimoDAO

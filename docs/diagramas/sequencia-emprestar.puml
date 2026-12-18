@@ -74,7 +74,7 @@ loop para cada livro
         T --> B : avisa e mostra a data prevista de devolução
       else disponível
         C --> T : livro
-        T --> B : mostra os dados do livro na lista
+        T --> B : mostra título, autor, área, ISBN e prazo na lista
       end
     end
   end

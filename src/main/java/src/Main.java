@@ -5,6 +5,8 @@ import javax.swing.SwingUtilities;
 import src.controle.EmprestimoController;
 import src.controle.LivroController;
 import src.modelo.Aluno;
+import src.persistencia.JpaAreaDAO;
+import src.persistencia.JpaAutorDAO;
 import src.persistencia.JpaDebitoDAO;
 import src.persistencia.JpaEmprestimoDAO;
 import src.persistencia.JpaGenericDAO;
@@ -24,7 +26,7 @@ public class Main {
 					new JpaDebitoDAO(), new JpaEmprestimoDAO());
 
 			JanelaPrincipal janela = new JanelaPrincipal();
-			janela.adicionarTela("Livros", new TelaLivros(new LivroController(livroDAO)),
+			janela.adicionarTela("Livros", new TelaLivros(new LivroController(livroDAO, new JpaAutorDAO(), new JpaAreaDAO())),
 					JanelaPrincipal.Menu.CADASTROS);
 			janela.adicionarTela("Emprestar livro", new TelaEmprestimo(emprestimos),
 					JanelaPrincipal.Menu.EMPRESTIMOS);

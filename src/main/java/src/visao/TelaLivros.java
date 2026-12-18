@@ -1,11 +1,13 @@
 package src.visao;
 
 import java.awt.BorderLayout;
+import java.awt.Component;
 import java.awt.FlowLayout;
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
 import java.awt.Insets;
 import javax.swing.BorderFactory;
+import javax.swing.Box;
 import javax.swing.JButton;
 import javax.swing.JCheckBox;
 import javax.swing.JLabel;
@@ -21,6 +23,7 @@ import javax.swing.table.DefaultTableModel;
 
 import src.controle.LivroController;
 import src.modelo.Livro;
+import src.modelo.Titulo;
 
 /**
  * Tela de cadastro de livros (#11): formulário, lista e ações.
@@ -28,10 +31,13 @@ import src.modelo.Livro;
  */
 public class TelaLivros extends JPanel {
 
-    private static final String[] COLUNAS = {"Código", "Título", "ISBN", "Prazo (dias)", "Exemplar da biblioteca"};
+    private static final String[] COLUNAS = {"Código", "Título", "Autor", "Área", "ISBN", "Prazo (dias)",
+            "Exemplar da biblioteca"};
 
     private final JTextField campoCodigo = new JTextField(8);
     private final JTextField campoTitulo = new JTextField(30);
+    private final JTextField campoAutor = new JTextField(30);
+    private final JTextField campoArea = new JTextField(20);
     private final JTextField campoIsbn = new JTextField(15);
     private final JSpinner campoPrazo = new JSpinner(new SpinnerNumberModel(7, 1, 365, 1));
     private final JCheckBox campoExemplar = new JCheckBox("Exemplar da biblioteca (não sai emprestado)");
@@ -48,8 +54,8 @@ public class TelaLivros extends JPanel {
         @Override
         public Class<?> getColumnClass(int coluna) {
             return switch (coluna) {
-                case 0, 3 -> Integer.class;
-                case 4 -> Boolean.class;
+                case 0, 5 -> Integer.class;
+                case 6 -> Boolean.class;
                 default -> String.class;
             };
         }
@@ -80,23 +86,25 @@ public class TelaLivros extends JPanel {
 
         linha(painel, c, 0, "Código:", campoCodigo);
         linha(painel, c, 1, "Título:", campoTitulo);
-        linha(painel, c, 2, "ISBN:", campoIsbn);
-        linha(painel, c, 3, "Prazo (dias):", campoPrazo);
+        linha(painel, c, 2, "Autor:", campoAutor);
+        linha(painel, c, 3, "Área:", campoArea);
+        linha(painel, c, 4, "ISBN:", campoIsbn);
+        linha(painel, c, 5, "Prazo (dias):", campoPrazo);
         c.gridx = 1;
-        c.gridy = 4;
+        c.gridy = 6;
         c.weightx = 1;
         painel.add(campoExemplar, c);
 
         JPanel botoes = new JPanel(new FlowLayout(FlowLayout.LEFT, 0, 0));
         botoes.add(botaoSalvar);
-        botoes.add(javax.swing.Box.createHorizontalStrut(8));
+        botoes.add(Box.createHorizontalStrut(8));
         botoes.add(botaoNovo);
-        c.gridy = 5;
+        c.gridy = 7;
         painel.add(botoes, c);
         return painel;
     }
 
-    private static void linha(JPanel painel, GridBagConstraints c, int y, String rotulo, java.awt.Component campo) {
+    private static void linha(JPanel painel, GridBagConstraints c, int y, String rotulo, Component campo) {
         c.gridx = 0;
         c.gridy = y;
         painel.add(new JLabel(rotulo), c);
@@ -123,9 +131,11 @@ public class TelaLivros extends JPanel {
         int linha = tabela.convertRowIndexToModel(tabela.getSelectedRow());
         campoCodigo.setText(String.valueOf(modelo.getValueAt(linha, 0)));
         campoTitulo.setText((String) modelo.getValueAt(linha, 1));
-        campoIsbn.setText((String) modelo.getValueAt(linha, 2));
-        campoPrazo.setValue(modelo.getValueAt(linha, 3));
-        campoExemplar.setSelected((Boolean) modelo.getValueAt(linha, 4));
+        campoAutor.setText((String) modelo.getValueAt(linha, 2));
+        campoArea.setText((String) modelo.getValueAt(linha, 3));
+        campoIsbn.setText((String) modelo.getValueAt(linha, 4));
+        campoPrazo.setValue(modelo.getValueAt(linha, 5));
+        campoExemplar.setSelected((Boolean) modelo.getValueAt(linha, 6));
         editando = true;
         campoCodigo.setEditable(false);
     }
@@ -133,14 +143,16 @@ public class TelaLivros extends JPanel {
     private void salvar() {
         String codigo = campoCodigo.getText();
         String titulo = campoTitulo.getText();
+        String autor = campoAutor.getText();
+        String area = campoArea.getText();
         String isbn = campoIsbn.getText();
         int prazo = (Integer) campoPrazo.getValue();
         boolean exemplar = campoExemplar.isSelected();
         try {
             if (editando) {
-                controller.editar(codigo, titulo, isbn, prazo, exemplar);
+                controller.editar(codigo, titulo, autor, area, isbn, prazo, exemplar);
             } else {
-                controller.cadastrar(codigo, titulo, isbn, prazo, exemplar);
+                controller.cadastrar(codigo, titulo, autor, area, isbn, prazo, exemplar);
             }
         } catch (IllegalArgumentException e) {
             JOptionPane.showMessageDialog(this, e.getMessage(), "Cadastro de livros", JOptionPane.WARNING_MESSAGE);
@@ -153,8 +165,9 @@ public class TelaLivros extends JPanel {
     private void atualizarLista() {
         modelo.setRowCount(0);
         for (Livro livro : controller.listar()) {
-            modelo.addRow(new Object[] {livro.getCodigo(), livro.getTitulo().getNome(), livro.getTitulo().getIsbn(),
-                    livro.verPrazo(), livro.isExemplarBiblioteca()});
+            Titulo t = livro.getTitulo();
+            modelo.addRow(new Object[] {livro.getCodigo(), t.getNome(), Nomes.de(t.getAutor()), Nomes.de(t.getArea()),
+                    t.getIsbn(), livro.verPrazo(), livro.isExemplarBiblioteca()});
         }
     }
 
@@ -162,6 +175,8 @@ public class TelaLivros extends JPanel {
     private void limpar() {
         campoCodigo.setText("");
         campoTitulo.setText("");
+        campoAutor.setText("");
+        campoArea.setText("");
         campoIsbn.setText("");
         campoPrazo.setValue(7);
         campoExemplar.setSelected(false);
