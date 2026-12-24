@@ -52,10 +52,28 @@ Segue a divisão do exercício 4 (ver [`exercicios-emprestar.md`](exercicios-emp
 |---|---|---|---|
 | 2 a 6 | Coordenar o caso de uso | `DevolucaoController` | Controller |
 | 3.1 | Achar o empréstimo em aberto do livro | `EmprestimoDAO.buscarEmAbertoPorLivro(codigo)` | DAO |
-| 3.2, 3.3 | Dar baixa no item e liberar o livro | `Emprestimo.devolver(livro, data)` delega a `Item.devolver(data)` | Expert (Figura 9.22) |
+| 3.2, 3.3 | Dar baixa no item e liberar o livro | `Emprestimo.devolver(codigoLivro, data)` delega a `Item.devolver(data)` | Expert (Figura 9.22) |
 | 3.4 | Dias de atraso | `Item.diasAtraso()` | Expert: o item tem a data prevista e a de devolução |
-| 4 | Criar o débito | `Emprestimo.gerarDebito(valorPorDia)` | Creator: o empréstimo conhece o aluno e os itens |
+| 4 | Criar o débito | `Emprestimo.gerarDebito(itens, valorPorDia)` | Creator: o empréstimo conhece o aluno e os itens |
 | 5 | Gravar | `EmprestimoDAO.salvar` (itens e livros juntos) e `DebitoDAO.salvar` | DAO |
-| 6 | Mostrar | `TelaDevolucao` | Visão |
+| 6 | Mostrar | `TelaDevolucao`, com o `Devolucao` (itens e débitos) que o controlador devolve | Visão |
 
 As Figuras 9.21 e 9.22 do livro começam a devolução pelo `Aluno`. Aqui ela começa pelo livro, porque é o que o bibliotecário tem na mão, e o `DevolucaoController` acha o empréstimo pelo DAO. A colaboração do modelo é a da Figura 9.22: o `Emprestimo` fala com o `Item`, sem o aluno mexer nos itens.
+
+A data da devolução entra como parâmetro em `DevolucaoController.devolver(codigos, data)`. A tela passa a data de hoje, e os testes conseguem simular um atraso sem mexer no relógio.
+
+## Diagramas
+
+As fontes em PlantUML ficam ao lado de cada PNG, em [`diagramas/`](diagramas/).
+
+### Casos de uso
+
+![Diagrama de casos de uso](diagramas/casos-de-uso.png)
+
+### Classes, com a camada DAO
+
+![Diagrama de classes do Devolver Livro](diagramas/classes-devolver.png)
+
+### Sequência
+
+![Diagrama de sequência do Devolver Livro](diagramas/sequencia-devolver.png)

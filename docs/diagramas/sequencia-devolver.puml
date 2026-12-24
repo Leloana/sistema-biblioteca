@@ -1,0 +1,91 @@
+@startuml sequencia-devolver
+title Devolver Livro: fluxo principal, fluxos alternativos e persistência
+
+skinparam shadowing false
+autonumber
+
+actor "Bibliotecário" as B
+boundary ":TelaDevolucao" as T
+control ":DevolucaoController" as C
+participant ":LivroDAO" as LD
+participant ":EmprestimoDAO" as ED
+participant ":DebitoDAO" as DD
+participant "emprestimo:Emprestimo" as E
+participant "item:Item" as I
+participant "livro:Livro" as L
+participant "debito:Debito" as D
+
+== Passos 1 a 3.1: verificar cada livro ==
+loop para cada livro entregue
+  B -> T : informa o código
+  T -> C : verificarLivro(codigo)
+  activate C
+  C -> LD : buscarPorId(codigo)
+  LD --> C : Optional<Livro>
+  alt 3.a livro não cadastrado
+    C --> T : IllegalArgumentException
+    T --> B : avisa que o livro não está cadastrado
+  else livro cadastrado
+    C -> ED : buscarEmAbertoPorLivro(codigo)
+    ED --> C : Optional<Emprestimo>
+    alt 3.b livro sem empréstimo em aberto
+      C --> T : IllegalArgumentException
+      T --> B : avisa que o livro não está emprestado
+    else empréstimo em aberto
+      C --> T : emprestimo
+      T --> B : mostra aluno, título e data prevista na lista
+    end
+  end
+  deactivate C
+end
+
+== Passos 3.2 a 4: dar baixa e calcular o débito ==
+B -> T : confirma a devolução
+T -> C : devolver(codigos, hoje)
+activate C
+ref over C, ED : Repete as verificações de cada livro.\nSe alguma falhar, ou se a lista estiver vazia ou com livro repetido,\na tela avisa e nada é gravado.
+note right of C : Agrupa os livros por empréstimo:\nlivros do mesmo empréstimo usam\no mesmo objeto Emprestimo
+loop para cada livro
+  C -> E : devolver(codigoLivro, data)
+  activate E
+  E -> I : devolver(data)
+  activate I
+  note right of I : 3.2 grava a data de devolução
+  I -> L : setDisponivel(true)
+  note right of L : 3.3 livro disponível
+  deactivate I
+  E --> C : item
+  deactivate E
+end
+
+loop para cada empréstimo
+  C -> E : gerarDebito(itens, MULTA_POR_DIA)
+  activate E
+  loop para cada item devolvido
+    E -> I : diasAtraso()
+    note right of I : 3.4 dias entre a data prevista\ne a de devolução, nunca negativo
+    I --> E : dias
+  end
+  alt 4.a nenhum livro atrasado
+    E --> C : Optional.empty()
+  else houve atraso
+    create D
+    E -> D : <<create>> Debito(aluno, soma dos dias x valorPorDia, data)
+    E --> C : Optional<Debito>
+  end
+  deactivate E
+
+  C -> ED : salvar(emprestimo)
+  note right of ED : Passo 5: grava os itens e o disponivel\ndos livros (cascade)
+  opt houve débito
+    C -> DD : salvar(debito)
+  end
+end
+
+C --> T : Devolucao(itens, debitos)
+deactivate C
+
+== Passo 6: mostrar os dados da devolução ==
+T -> T : comprovante(devolucao)
+T --> B : mostra aluno, livros, dias de atraso e valor do débito
+@enduml

@@ -1,0 +1,33 @@
+@startuml casos-de-uso
+title Diagrama de casos de uso: Sistema de Biblioteca
+left to right direction
+
+skinparam shadowing false
+skinparam packageStyle rectangle
+
+actor "Bibliotecário" as B
+
+rectangle "Sistema de Biblioteca" {
+  usecase "Cadastrar Livro" as UC1
+  usecase "Cadastrar Aluno" as UC2
+  usecase "Emprestar Livro" as UC3
+  usecase "Calcular Data\nde Devolução" as UC4
+  usecase "Devolver Livro" as UC5
+}
+
+B --> UC1
+B --> UC2
+B --> UC3
+B --> UC5
+UC3 ..> UC4 : <<include>>
+
+note right of UC4
+  Ponto de inclusão no passo 7
+  do Emprestar Livro (Tabela 9.3)
+end note
+
+note right of UC5
+  Atraso gera débito, que bloqueia
+  novos empréstimos (fluxo 4.a do Emprestar)
+end note
+@enduml

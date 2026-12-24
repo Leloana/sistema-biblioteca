@@ -1,0 +1,128 @@
+@startuml classes-devolver
+title Diagrama de classes: Devolver Livro, com a camada DAO
+!pragma layout smetana
+top to bottom direction
+
+skinparam packageStyle rectangle
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+
+package "src.visao" {
+  class JanelaPrincipal <<boundary>> {
+    +adicionarTela(nome : String, tela : JPanel, menu : Menu) : void
+  }
+  class TelaDevolucao <<boundary>> {
+    +TelaDevolucao(controller : DevolucaoController)
+    -adicionarLivro() : void
+    -devolver() : void
+    ~{static} comprovante(devolucao : Devolucao) : String
+  }
+}
+
+package "src.controle" {
+  class DevolucaoController <<control>> {
+    +{static} MULTA_POR_DIA : double = 1.0
+    +verificarLivro(codigo : String) : Emprestimo
+    +devolver(codigos : List<Integer>, data : LocalDate) : Devolucao
+    -buscarEmprestimo(codigo : int) : Emprestimo
+  }
+  class Devolucao <<record>> {
+    +itens() : List<Item>
+    +debitos() : List<Debito>
+  }
+}
+
+package "src.modelo" {
+  class Aluno <<entity>> {
+    ~RA : String
+    ~nome : String
+  }
+  class Emprestimo <<entity>> {
+    ~id : Integer
+    ~dataEmprestimo : LocalDate
+    ~dataPrevista : LocalDate
+    +devolver(codigoLivro : int, data : LocalDate) : Item
+    +gerarDebito(itens : List<Item>, valorPorDia : double) : Optional<Debito>
+  }
+  class Item <<entity>> {
+    ~id : Integer
+    ~dataPrevista : LocalDate
+    ~dataDevolucao : LocalDate
+    +devolver(data : LocalDate) : void
+    +diasAtraso() : int
+    +isDevolvido() : boolean
+  }
+  class Livro <<entity>> {
+    ~codigo : int
+    ~disponivel : boolean
+    +setDisponivel(disponivel : boolean) : void
+  }
+  class Debito <<entity>> {
+    ~id : Integer
+    ~valor : double
+    ~data : LocalDate
+    ~pago : boolean
+    +Debito(aluno : Aluno, valor : double, data : LocalDate)
+  }
+}
+
+package "src.persistencia" {
+  interface "GenericDAO<T, ID>" as GenericDAO {
+    +salvar(entidade : T) : T
+    +buscarPorId(id : ID) : Optional<T>
+    +listarTodos() : List<T>
+    +remover(entidade : T) : void
+  }
+  interface "                    LivroDAO                    " as LivroDAO
+  interface EmprestimoDAO {
+    +buscarEmAbertoPorLivro(codigoLivro : int) : Optional<Emprestimo>
+  }
+  interface DebitoDAO {
+    +listarNaoPagos(ra : String) : List<Debito>
+  }
+  class "JpaGenericDAO<T, ID>" as JpaGenericDAO {
+    -classe : Class<T>
+    #emTransacao(operacao : Function<EntityManager, R>) : R
+  }
+  class JpaLivroDAO
+  class JpaEmprestimoDAO
+  class JpaDebitoDAO
+  class JpaUtil {
+    +{static} getEntityManager() : EntityManager
+  }
+}
+
+' Visão
+JanelaPrincipal o-- TelaDevolucao
+TelaDevolucao --> DevolucaoController
+TelaDevolucao ..> Devolucao
+
+' Controle
+DevolucaoController --> LivroDAO
+DevolucaoController --> EmprestimoDAO
+DevolucaoController --> DebitoDAO
+DevolucaoController ..> Devolucao : cria
+DevolucaoController ..> Emprestimo
+Devolucao --> "0..*" Item
+Devolucao --> "0..*" Debito
+
+' Modelo
+Emprestimo "0..*  " --> "  1  " Aluno
+Emprestimo "  1  " *--> "  1..*  " Item
+Item "0..*  " --> "  1  " Livro
+Debito "0..*  " --> "  1  " Aluno
+Emprestimo ..> Debito : cria
+
+' Persistência
+GenericDAO <|-- LivroDAO
+GenericDAO <|-- EmprestimoDAO
+GenericDAO <|-- DebitoDAO
+GenericDAO <|.. JpaGenericDAO
+JpaGenericDAO <|-- JpaLivroDAO
+JpaGenericDAO <|-- JpaEmprestimoDAO
+JpaGenericDAO <|-- JpaDebitoDAO
+LivroDAO <|.. JpaLivroDAO
+EmprestimoDAO <|.. JpaEmprestimoDAO
+DebitoDAO <|.. JpaDebitoDAO
+JpaGenericDAO ..> JpaUtil
+@enduml
