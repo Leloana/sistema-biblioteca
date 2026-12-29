@@ -1,6 +1,7 @@
 package src.modelo;
 
 import java.time.LocalDate;
+import java.time.temporal.ChronoUnit;
 
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Entity;
@@ -69,6 +70,23 @@ public class Item {
 	//Data em que este livro deveria voltar, contando só o prazo dele
 	public LocalDate calculaDataDevolucao(LocalDate data) {
 		return data.plusDays(livro.verPrazo());
+	}
+
+	//Baixa do item: grava a data em que o livro voltou e libera o livro para novo empréstimo
+	public void devolver(LocalDate data) {
+		if (isDevolvido()) {
+			throw new IllegalStateException("O livro " + livro.getCodigo() + " já foi devolvido");
+		}
+		dataDevolucao = data;
+		livro.setDisponivel(true);
+	}
+
+	//Dias entre a data prevista e a de devolução; devolver no dia previsto não é atraso
+	public int diasAtraso() {
+		if (!isDevolvido() || !dataDevolucao.isAfter(dataPrevista)) {
+			return 0;
+		}
+		return (int) ChronoUnit.DAYS.between(dataPrevista, dataDevolucao);
 	}
 
 }
