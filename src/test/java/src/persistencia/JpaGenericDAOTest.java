@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.nio.file.Path;
+import java.time.LocalDate;
 import java.util.List;
 
 import org.junit.jupiter.api.AfterEach;
@@ -92,9 +93,7 @@ class JpaGenericDAOTest {
         Livro livro1 = livroDAO.salvar(new Livro(1, new Titulo("Engenharia de Software", "978-85", 7)));
         Livro livro2 = livroDAO.salvar(new Livro(2, new Titulo("Banco de Dados", "978-86", 5)));
 
-        Emprestimo emprestimo = new Emprestimo();
-        emprestimo.setAluno(aluno);
-        emprestimo.emprestar(List.of(livro1, livro2));
+        Emprestimo emprestimo = aluno.emprestar(List.of(livro1, livro2), LocalDate.now());
         Integer id = emprestimoDAO.salvar(emprestimo).getId();
 
         Emprestimo lido = emprestimoDAO.buscarPorId(id).orElseThrow();
