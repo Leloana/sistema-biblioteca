@@ -47,12 +47,37 @@ class JpaLivroDAOTest {
 
     @Test
     void editarPeloControladorAtualizaOMesmoTitulo() {
-        LivroController controller = new LivroController(livroDAO);
-        controller.cadastrar("1", "Antigo", "", 7, false);
+        LivroController controller = new LivroController(livroDAO, new JpaAutorDAO(), new JpaAreaDAO());
+        controller.cadastrar("1", "Antigo", "", "", "", 7, false);
 
-        controller.editar("1", "Novo", "978", 3, false);
+        controller.editar("1", "Novo", "", "", "978", 3, false);
 
         assertEquals("Novo", livroDAO.buscarPorId(1).orElseThrow().getTitulo().getNome());
         assertEquals(1, new JpaGenericDAO<>(Titulo.class).listarTodos().size());
+    }
+
+    @Test
+    void doisLivrosDoMesmoAutorGravamUmAutorSo() {
+        LivroController controller = new LivroController(livroDAO, new JpaAutorDAO(), new JpaAreaDAO());
+        controller.cadastrar("1", "Engenharia de Software", "Menolli", "Computação", "", 7, false);
+        controller.cadastrar("2", "UML", " menolli ", "Área Nova", "", 7, false);
+        controller.cadastrar("3", "Banco de Dados", "Outro", "área nova", "", 7, false);
+
+        assertEquals(2, new JpaAutorDAO().listarTodos().size());
+        assertEquals(2, new JpaAreaDAO().listarTodos().size());
+        assertEquals("Menolli", livroDAO.buscarPorId(2).orElseThrow().getTitulo().getAutor().getNome());
+    }
+
+    @Test
+    void editarOAutorDeUmLivroNaoMudaOsOutros() {
+        LivroController controller = new LivroController(livroDAO, new JpaAutorDAO(), new JpaAreaDAO());
+        controller.cadastrar("1", "Engenharia de Software", "Menolli", "Computação", "", 7, false);
+        controller.cadastrar("2", "UML", "Menolli", "Computação", "", 7, false);
+
+        controller.editar("1", "Engenharia de Software", "André Menolli", "Computação", "", 7, false);
+
+        assertEquals("André Menolli", livroDAO.buscarPorId(1).orElseThrow().getTitulo().getAutor().getNome());
+        assertEquals("Menolli", livroDAO.buscarPorId(2).orElseThrow().getTitulo().getAutor().getNome());
+        assertEquals(2, new JpaAutorDAO().listarTodos().size());
     }
 }

@@ -38,7 +38,7 @@ public class AlunoController {
         return alunoDAO.listarTodos();
     }
 
-    // O RA precisa ser só números: o Aluno.verificaDebito do Codigo2 converte o RA para int.
+    // O RA precisa ser só números, como o RA da universidade.
     private static String validarRa(String ra) {
         String texto = limpar(ra);
         if (texto.isEmpty()) {
